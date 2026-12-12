@@ -91,3 +91,67 @@ class CategoryUpdate(BaseModel):
     def null_request_check(self):
         if all(value is None for value in self.model_dump(exclude_unset=True).values()):
             raise ValueError("At least one field must be provided")
+
+# ===== HABITS =====
+class HabitCreate(BaseModel):
+    title: str = Field(..., min_length=3, max_length=50, description="Habit title (3-50 characters)")
+    description: Optional[str] = Field(None, min_length=3, max_length=100, description="Habit description (3-100 characters)")
+    emoji: Optional[str] = Field(None, max_length=20, description="Habit emoji (<=20 characters)")
+    color: Optional[str] = Field(None, pattern=r"^#[0-9a-fA-F]{6}$", description="Habit color ")
+    category_id: Optional[int]
+    target_frequency: int
+    reminder_time: Optional[str] = Field(None, max_length=5, pattern=r"^\d{2}:\d{2}$", description="Habit reminder time")
+
+class HabitUpdate(BaseModel):
+    title: Optional[str] = Field(None, min_length=3, max_length=50, description="Habit title (3-50 characters)")
+    description: Optional[str] = Field(None, min_length=3, max_length=100, description="Habit description (3-100 characters)")
+    emoji: Optional[str] = Field(None, max_length=20, description="Habit emoji (<=20 characters)")
+    color: Optional[str] = Field(None, pattern=r"^#[0-9a-fA-F]{6}$", description="Habit color ")
+    category_id: Optional[int]
+    target_frequency: Optional[int]
+    reminder_time: Optional[str] = Field(None, max_length=5, pattern=r"^\d{2}:\d{2}$", description="Habit reminder time")
+
+class CompletionNote(BaseModel):
+    note: Optional[str] = Field(None, min_length=3, max_length=500, description="Habit completion note (3-500 characters)")
+
+class HabitOut(BaseModel):
+    id: int
+    title: str
+    description: Optional[str]
+    emoji: Optional[str]
+    category_id: Optional[int]
+    category_name: Optional[str]
+    category_emoji: Optional[str]
+    target_frequency: int
+    reminder_time: Optional[str]
+    created_at: datetime
+    archived_at: Optional[datetime]
+    is_completed_today: int          
+    completions_this_week: int       
+    current_streak: int
+    longest_streak: int
+
+    model_config = {"from_attributes": True}
+
+class HabitDetailed(BaseModel):
+    id: int
+    title: str
+    description: Optional[str]
+    emoji: Optional[str]
+    color: str
+    category_id: Optional[int]
+    category_name: Optional[str]
+    category_emoji: Optional[str]
+    target_frequency: int
+    reminder_time: Optional[str]
+    created_at: datetime
+    archived_at: Optional[datetime]
+    completed_today: int
+    completion_this_week: int
+    completion_this_month: int
+    completion_rate_week: float
+    completion_rate_month: float
+    current_streak: int
+    longest_streak: int
+    best_weekdays: Optional[List[str]] = None
+    worst_weekdays: Optional[List[str]] = None
