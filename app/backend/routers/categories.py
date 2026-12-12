@@ -143,7 +143,6 @@ def CategoryUpdate(
     db.commit()
     return 
     
-
 @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("5/minute")
 @limiter.limit("30/hour")
