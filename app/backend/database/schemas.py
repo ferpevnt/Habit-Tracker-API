@@ -91,7 +91,8 @@ class CategoryUpdate(BaseModel):
     def null_request_check(self):
         if all(value is None for value in self.model_dump(exclude_unset=True).values()):
             raise ValueError("At least one field must be provided")
-
+        return self
+    
 # ===== HABITS =====
 class HabitCreate(BaseModel):
     title: str = Field(..., min_length=3, max_length=50, description="Habit title (3-50 characters)")
@@ -159,9 +160,10 @@ class HabitDetailed(BaseModel):
 
 # ===== STATISTICS =====
 class WeekdaysStats(BaseModel):
-    weekday_number: int
+    weekday: str
+    weekday_num: int
     completions: int
-    completion_rate: float
+    rate: float
 
 class CategoryStats(BaseModel):
     id: int

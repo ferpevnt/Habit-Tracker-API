@@ -38,8 +38,8 @@ def SignUp(
     return Response(status_code=status.HTTP_201_CREATED)
 
 @router.post("/login")
-@limiter.limit("3/minute")
-@limiter.limit("5/hour")
+# @limiter.limit("3/minute")
+# @limiter.limit("5/hour")
 def Login(
     user: schemas.UserLogin,
     request: Request,
@@ -121,5 +121,3 @@ def UserInfo(
     request: Request,
     user: models.User=Depends(get_current_user)):
     return user
-
-    

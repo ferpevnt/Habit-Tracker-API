@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Categories — Habit Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <nav class="navbar">
+        <a href="dashboard.html" class="navbar-brand">◆ Habit Tracker</a>
+        <div class="navbar-nav">
+          <a href="dashboard.html" class="nav-link">Dashboard</a>
+          <a href="habits.html" class="nav-link">Habits</a>
+          <a href="categories.html" class="nav-link active">Categories</a>
+          <button class="btn btn-ghost btn-sm" id="logout-btn">Log out</button>
+        </div>
+      </nav>
+    </div>
+
+    <main class="container" style="padding-bottom: var(--space-7)">
+      <div
+        class="flex-between mb-6"
+        style="flex-wrap: wrap; gap: var(--space-3)"
+      >
+        <div>
+          <h1>Categories</h1>
+          <p class="muted">Group your habits by area of life.</p>
+        </div>
+        <button class="btn btn-primary" id="new-category-btn">
+          + New category
+        </button>
+      </div>
+
+      <section id="categories-list">
+        <div class="muted">Loading…</div>
+      </section>
+    </main>
+
+    <div class="modal-backdrop hidden" id="category-modal">
+      <div class="modal card">
+        <div class="card-header">
+          <span class="card-title" id="modal-title">New category</span>
+          <button class="btn btn-ghost btn-sm" id="modal-close">✕</button>
+        </div>
+
+        <form id="category-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="category-name">Name</label>
+            <input
+              class="form-input"
+              type="text"
+              id="category-name"
+              minlength="3"
+              maxlength="40"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Emoji</label>
+            <div class="emoji-picker" id="emoji-picker">
+              <button type="button" class="emoji-option" data-emoji="💪">
+                💪
+              </button>
+              <button type="button" class="emoji-option" data-emoji="🧠">
+                🧠
+              </button>
+              <button type="button" class="emoji-option" data-emoji="💼">
+                💼
+              </button>
+              <button type="button" class="emoji-option" data-emoji="🏠">
+                🏠
+              </button>
+              <button type="button" class="emoji-option" data-emoji="❤️">
+                ❤️
+              </button>
+              <button type="button" class="emoji-option" data-emoji="🎨">
+                🎨
+              </button>
+              <button type="button" class="emoji-option" data-emoji="🌱">
+                🌱
+              </button>
+              <button type="button" class="emoji-option" data-emoji="💰">
+                💰
+              </button>
+              <button type="button" class="emoji-option" data-emoji="📚">
+                📚
+              </button>
+              <button type="button" class="emoji-option" data-emoji="🎯">
+                🎯
+              </button>
+              <button type="button" class="emoji-option" data-emoji="🌙">
+                🌙
+              </button>
+              <button type="button" class="emoji-option" data-emoji="☀️">
+                ☀️
+              </button>
+            </div>
+            <input
+              class="form-input mt-2"
+              type="text"
+              id="category-emoji"
+              maxlength="20"
+              placeholder="Or type your own"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Color</label>
+            <div class="color-picker" id="color-picker">
+              <button
+                type="button"
+                class="color-option"
+                data-color="#8b5cf6"
+                style="background: #8b5cf6"
+              ></button>
+              <button
+                type="button"
+                class="color-option"
+                data-color="#a855f7"
+                style="background: #a855f7"
+              ></button>
+              <button
+                type="button"
+                class="color-option"
+                data-color="#ec4899"
+                style="background: #ec4899"
+              ></button>
+              <button
+                type="button"
+                class="color-option"
+                data-color="#f43f5e"
+                style="background: #f43f5e"
+              ></button>
+              <button
+                type="button"
+                class="color-option"
+                data-color="#f59e0b"
+                style="background: #f59e0b"
+              ></button>
+              <button
+                type="button"
+                class="color-option"
+                data-color="#10b981"
+                style="background: #10b981"
+              ></button>
+              <button
+                type="button"
+                class="color-option"
+                data-color="#06b6d4"
+                style="background: #06b6d4"
+              ></button>
+              <button
+                type="button"
+                class="color-option"
+                data-color="#3b82f6"
+                style="background: #3b82f6"
+              ></button>
+            </div>
+            <input
+              class="form-input mt-2"
+              type="color"
+              id="category-color"
+              value="#8b5cf6"
+            />
+          </div>
+
+          <p class="form-error" id="category-error"></p>
+
+          <div class="flex gap-2 mt-4" style="justify-content: flex-end">
+            <button class="btn btn-outline" type="button" id="modal-cancel">
+              Cancel
+            </button>
+            <button class="btn btn-primary" type="submit" id="category-submit">
+              Save
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/pickers.js"></script>
+    <script src="js/categories.js"></script>
+  </body>
+</html>

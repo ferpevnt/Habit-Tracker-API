@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request, HTTPException, status, Response
+from fastapi import APIRouter, Depends, Request, HTTPException, status, Response, Body
 from sqlalchemy.orm import Session
 from database import database, models, schemas
 from security.limiter import limiter
@@ -121,15 +121,15 @@ def CategoryCreate(
     return 
 
 @router.put("/{id}", status_code=status.HTTP_200_OK)
-@limiter.limit("30/hour")
+# @limiter.limit("30/hour")
 def CategoryUpdate(
+    # request: Request,
     id: int,
     category: schemas.CategoryUpdate,
-    request: Request,
     user: models.User=Depends(get_current_user),
     db: Session=Depends(database.get_db)):
 
-    if category.name:
+    if category.name is not None:
         existing_category = category_name_unique(user.id, category.name, db, id)
     category_db = find_category(user.id, id, db)
 
@@ -142,7 +142,7 @@ def CategoryUpdate(
 
     db.commit()
     return 
-    
+
 @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("5/minute")
 @limiter.limit("30/hour")
