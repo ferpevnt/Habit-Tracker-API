@@ -61,9 +61,9 @@ def check_user_category(category_id: int, user_id: int, db):
 @limiter.limit("300/hour")
 def HabitsGet(
     request: Request,
-    category_id: Optional[int],
-    include_archived: Optional[bool],
-    sort: Optional[str],
+    category_id: Optional[int] = None,
+    include_archived: Optional[bool] = None,
+    sort: Optional[str] = None,
     user: models.User=Depends(get_current_user),
     db: Session=Depends(database.get_db)):
     

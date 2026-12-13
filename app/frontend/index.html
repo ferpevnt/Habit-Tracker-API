@@ -3,31 +3,174 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>App</title>
-    <style>
-      body {
-        font-family: system-ui, sans-serif;
-        background: #0f0a1f;
-        color: #e2e8f0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 100vh;
-        margin: 0;
-      }
-      .card {
-        background: #1e1b3a;
-        padding: 40px;
-        border-radius: 16px;
-        text-align: center;
-      }
-      a { color: #8b5cf6; }
-    </style>
+    <title>Habit Tracker — Sign in</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
-    <div class="card">
-      <h1>🚀 App is running</h1>
-      <p>Backend: <a href="http://localhost:8000/docs">http://localhost:8000/docs</a></p>
+    <div class="center-screen">
+      <div class="auth-wrap">
+        <!-- ===== Brand / hero ===== -->
+        <div class="auth-brand">
+          <div class="auth-logo">◆</div>
+          <h1 class="auth-title">Habit Tracker</h1>
+          <p class="auth-subtitle">Build better habits, one day at a time.</p>
+        </div>
+
+        <!-- ===== Card with tabs ===== -->
+        <div class="card card-glow auth-card">
+          <!-- Tabs -->
+          <div class="auth-tabs" role="tablist">
+            <button
+              class="auth-tab active"
+              data-tab="login"
+              role="tab"
+              aria-selected="true"
+            >
+              Sign in
+            </button>
+            <button
+              class="auth-tab"
+              data-tab="signup"
+              role="tab"
+              aria-selected="false"
+            >
+              Sign up
+            </button>
+          </div>
+
+          <!-- ===== Login form ===== -->
+          <form id="login-form" class="auth-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="login-email">Email</label>
+              <input
+                class="form-input"
+                type="email"
+                id="login-email"
+                name="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="login-password">Password</label>
+              <input
+                class="form-input"
+                type="password"
+                id="login-password"
+                name="password"
+                placeholder="••••••••"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+
+            <p class="form-error" id="login-error"></p>
+
+            <button
+              class="btn btn-primary w-full"
+              type="submit"
+              id="login-submit"
+            >
+              Sign in
+            </button>
+          </form>
+
+          <!-- ===== Signup form ===== -->
+          <form id="signup-form" class="auth-form hidden" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="signup-name">Name</label>
+              <input
+                class="form-input"
+                type="text"
+                id="signup-name"
+                name="name"
+                placeholder="Your name"
+                autocomplete="name"
+                minlength="3"
+                maxlength="40"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="signup-email">Email</label>
+              <input
+                class="form-input"
+                type="email"
+                id="signup-email"
+                name="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="signup-password">Password</label>
+              <input
+                class="form-input"
+                type="password"
+                id="signup-password"
+                name="password"
+                placeholder="At least 8 characters"
+                autocomplete="new-password"
+                minlength="8"
+                maxlength="56"
+                required
+              />
+              <div class="password-hints" id="password-hints">
+                <span data-rule="upper">uppercase</span>
+                <span data-rule="lower">lowercase</span>
+                <span data-rule="digit">digit</span>
+                <span data-rule="special">special</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="signup-confirm"
+                >Confirm password</label
+              >
+              <input
+                class="form-input"
+                type="password"
+                id="signup-confirm"
+                name="confirm_password"
+                placeholder="Repeat password"
+                autocomplete="new-password"
+                minlength="8"
+                maxlength="56"
+                required
+              />
+            </div>
+
+            <p class="form-error" id="signup-error"></p>
+
+            <button
+              class="btn btn-primary w-full"
+              type="submit"
+              id="signup-submit"
+            >
+              Create account
+            </button>
+          </form>
+        </div>
+
+        <!-- ===== Footer note ===== -->
+        <p class="auth-footer muted">
+          By continuing you agree to the imaginary terms.
+        </p>
+      </div>
     </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
   </body>
 </html>

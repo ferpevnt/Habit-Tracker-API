@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — Habit Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <nav class="navbar">
+        <a href="dashboard.html" class="navbar-brand">◆ Habit Tracker</a>
+        <div class="navbar-nav">
+          <a href="dashboard.html" class="nav-link active">Dashboard</a>
+          <a href="habits.html" class="nav-link">Habits</a>
+          <a href="categories.html" class="nav-link">Categories</a>
+          <button class="btn btn-ghost btn-sm" id="logout-btn">Log out</button>
+        </div>
+      </nav>
+    </div>
+
+    <main class="container" style="padding-bottom: var(--space-7)">
+      <header class="mb-6">
+        <h1 id="greeting">Welcome back</h1>
+        <p class="muted" id="greeting-sub">Here's how you're doing.</p>
+      </header>
+
+      <div
+        class="flex-between mb-4"
+        style="flex-wrap: wrap; gap: var(--space-3)"
+      >
+        <h2>Overview</h2>
+        <div class="period-tabs" id="period-tabs">
+          <button class="period-tab active" data-period="week">Week</button>
+          <button class="period-tab" data-period="month">Month</button>
+          <button class="period-tab" data-period="year">Year</button>
+        </div>
+      </div>
+
+      <section class="grid grid-4 mb-6" id="overview-stats">
+        <div class="stat">
+          <span class="stat-label">Total habits</span>
+          <span class="stat-value" id="stat-total-habits">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Active</span>
+          <span class="stat-value neon-cyan" id="stat-active-habits">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Completions</span>
+          <span class="stat-value neon-purple" id="stat-total-completions"
+            >—</span
+          >
+        </div>
+        <div class="stat">
+          <span class="stat-label">Completion rate</span>
+          <span class="stat-value neon-pink" id="stat-completion-rate">—</span>
+        </div>
+      </section>
+
+      <section class="grid grid-3 mb-6">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Best habit</span>
+          </div>
+          <div id="best-habit" class="muted">—</div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Needs attention</span>
+          </div>
+          <div id="worst-habit" class="muted">—</div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Categories</span>
+          </div>
+          <div class="stat-value" id="stat-total-categories">—</div>
+        </div>
+      </section>
+
+      <section class="card mb-6">
+        <div class="card-header">
+          <span class="card-title">Activity by weekday</span>
+          <span class="badge badge-purple" id="weekdays-period-label"
+            >week</span
+          >
+        </div>
+        <div class="weekdays-chart" id="weekdays-chart">
+          <div class="muted">Loading…</div>
+        </div>
+      </section>
+
+      <section class="card mb-6">
+        <div class="card-header">
+          <span class="card-title">Activity calendar</span>
+          <span class="badge badge-cyan" id="heatmap-year-label">—</span>
+        </div>
+        <div class="heatmap-wrap">
+          <div class="heatmap" id="heatmap">
+            <div class="muted">Loading…</div>
+          </div>
+          <div class="heatmap-legend">
+            <span class="muted">Less</span>
+            <span class="heatmap-cell level-0"></span>
+            <span class="heatmap-cell level-1"></span>
+            <span class="heatmap-cell level-2"></span>
+            <span class="heatmap-cell level-3"></span>
+            <span class="heatmap-cell level-4"></span>
+            <span class="muted">More</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">By category</span>
+          <span class="badge badge-pink" id="by-category-period-label"
+            >week</span
+          >
+        </div>
+        <div id="by-category">
+          <div class="muted">Loading…</div>
+        </div>
+      </section>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+  </body>
+</html>

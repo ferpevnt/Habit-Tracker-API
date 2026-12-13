@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Habits — Habit Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <nav class="navbar">
+        <a href="dashboard.html" class="navbar-brand">◆ Habit Tracker</a>
+        <div class="navbar-nav">
+          <a href="dashboard.html" class="nav-link">Dashboard</a>
+          <a href="habits.html" class="nav-link active">Habits</a>
+          <a href="categories.html" class="nav-link">Categories</a>
+          <button class="btn btn-ghost btn-sm" id="logout-btn">Log out</button>
+        </div>
+      </nav>
+    </div>
+
+    <main class="container" style="padding-bottom: var(--space-7)">
+      <div
+        class="flex-between mb-6"
+        style="flex-wrap: wrap; gap: var(--space-3)"
+      >
+        <div>
+          <h1>Habits</h1>
+          <p class="muted">Track, complete and manage your habits.</p>
+        </div>
+        <button class="btn btn-primary" id="new-habit-btn">+ New habit</button>
+      </div>
+
+      <section class="card mb-6">
+        <div class="filters">
+          <div class="form-group" style="margin: 0">
+            <label class="form-label" for="filter-category">Category</label>
+            <select class="form-select" id="filter-category">
+              <option value="">All categories</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin: 0">
+            <label class="form-label" for="filter-archived"
+              >Show archived</label
+            >
+            <select class="form-select" id="filter-archived">
+              <option value="false">Active only</option>
+              <option value="true">Include archived</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin: 0">
+            <label class="form-label" for="filter-sort">Sort by</label>
+            <select class="form-select" id="filter-sort">
+              <option value="created_desc">Newest</option>
+              <option value="created_asc">Oldest</option>
+              <option value="title_asc">Title A→Z</option>
+              <option value="title_desc">Title Z→A</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section id="habits-list">
+        <div class="muted">Loading…</div>
+      </section>
+    </main>
+
+    <div class="modal-backdrop hidden" id="habit-modal">
+      <div class="modal card">
+        <div class="card-header">
+          <span class="card-title" id="modal-title">New habit</span>
+          <button class="btn btn-ghost btn-sm" id="modal-close">✕</button>
+        </div>
+
+        <form id="habit-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="habit-title">Title</label>
+            <input
+              class="form-input"
+              type="text"
+              id="habit-title"
+              minlength="3"
+              maxlength="50"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="habit-description"
+              >Description (optional)</label
+            >
+            <textarea
+              class="form-textarea"
+              id="habit-description"
+              minlength="3"
+              maxlength="100"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Emoji</label>
+            <div class="emoji-picker" id="emoji-picker">
+              <button type="button" class="emoji-option" data-emoji="🏃">
+                🏃
+              </button>
+              <button type="button" class="emoji-option" data-emoji="💪">
+                💪
+              </button>
+              <button type="button" class="emoji-option" data-emoji="🧘">
+                🧘
+              </button>
+              <button type="button" class="emoji-option" data-emoji="🚴">
+                🚴
+              </button>
+              <button type="button" class="emoji-option" data-emoji="🏊">
+                🏊
+              </button>
+              <button type="button" class="emoji-option" data-emoji="🥗">
+                🥗
+              </button>
+              <button type="button" class="emoji-option" data-emoji="💧">
+                💧
+              </button>
+              <button type="button" class="emoji-option" data-emoji="😴">
+                😴
+              </button>
+              <button type="button" class="emoji-option" data-emoji="📚">
+                📚
+              </button>
+              <button type="button" class="emoji-option" data-emoji="✍️">
+                ✍️
+              </button>
+              <button type="button" class="emoji-option" data-emoji="💻">
+                💻
+              </button>
+              <button type="button" class="emoji-option" data-emoji="🎯">
+                🎯
+              </button>
+              <button type="button" class="emoji-option" data-emoji="🧹">
+                🧹
+              </button>
+              <button type="button" class="emoji-option" data-emoji="🌱">
+                🌱
+              </button>
+              <button type="button" class="emoji-option" data-emoji="🎨">
+                🎨
+              </button>
+              <button type="button" class="emoji-option" data-emoji="🎵">
+                🎵
+              </button>
+              <button type="button" class="emoji-option" data-emoji="🧠">
+                🧠
+              </button>
+              <button type="button" class="emoji-option" data-emoji="❤️">
+                ❤️
+              </button>
+            </div>
+            <input
+              class="form-input mt-2"
+              type="text"
+              id="habit-emoji"
+              maxlength="20"
+              placeholder="Or type your own"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Color</label>
+            <div class="color-picker" id="color-picker">
+              <button
+                type="button"
+                class="color-option"
+                data-color="#8b5cf6"
+                style="background: #8b5cf6"
+              ></button>
+              <button
+                type="button"
+                class="color-option"
+                data-color="#a855f7"
+                style="background: #a855f7"
+              ></button>
+              <button
+                type="button"
+                class="color-option"
+                data-color="#ec4899"
+                style="background: #ec4899"
+              ></button>
+              <button
+                type="button"
+                class="color-option"
+                data-color="#f43f5e"
+                style="background: #f43f5e"
+              ></button>
+              <button
+                type="button"
+                class="color-option"
+                data-color="#f59e0b"
+                style="background: #f59e0b"
+              ></button>
+              <button
+                type="button"
+                class="color-option"
+                data-color="#10b981"
+                style="background: #10b981"
+              ></button>
+              <button
+                type="button"
+                class="color-option"
+                data-color="#06b6d4"
+                style="background: #06b6d4"
+              ></button>
+              <button
+                type="button"
+                class="color-option"
+                data-color="#3b82f6"
+                style="background: #3b82f6"
+              ></button>
+            </div>
+            <input
+              class="form-input mt-2"
+              type="color"
+              id="habit-color"
+              value="#8b5cf6"
+            />
+          </div>
+
+          <div class="row">
+            <div class="form-group w-full">
+              <label class="form-label" for="habit-category">Category</label>
+              <select class="form-select" id="habit-category">
+                <option value="">No category</option>
+              </select>
+            </div>
+            <div class="form-group w-full">
+              <label class="form-label" for="habit-frequency"
+                >Target (times / week)</label
+              >
+              <input
+                class="form-input"
+                type="number"
+                id="habit-frequency"
+                min="1"
+                max="7"
+                value="7"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="habit-reminder"
+              >Reminder time (optional, HH:MM)</label
+            >
+            <input
+              class="form-input"
+              type="text"
+              id="habit-reminder"
+              pattern="^\d{2}:\d{2}$"
+              placeholder="18:00"
+            />
+          </div>
+
+          <p class="form-error" id="habit-error"></p>
+
+          <div class="flex gap-2 mt-4" style="justify-content: flex-end">
+            <button class="btn btn-outline" type="button" id="modal-cancel">
+              Cancel
+            </button>
+            <button class="btn btn-primary" type="submit" id="habit-submit">
+              Save
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/pickers.js"></script>
+    <script src="js/habits.js"></script>
+  </body>
+</html>

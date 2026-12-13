@@ -148,30 +148,38 @@ def StatsWeekdays(
         active_habits = 1
 
     weekdays_completions_rate = db.query(
-        func.to_char(
-            models.HabitCompletion.completed_date, "ID"
-        ).label("weekday_number"),
-        func.count(
-            models.HabitCompletion.id
-        ).label("completions"),
-        (func.count(
-            models.HabitCompletion.id
-        )
-        / (active_habits * weeks)
-        ).label("completion_rate")
+    func.to_char(
+        models.HabitCompletion.completed_date, "ID"
+    ).label("weekday_number"),
+    func.count(
+        models.HabitCompletion.id
+    ).label("completions"),
     ).join(
         models.Habit,
-        (models.Habit.id == models.HabitCompletion.habit_id) &
-        (models.Habit.archived_at.is_(None))
+        models.Habit.id == models.HabitCompletion.habit_id
     ).filter(
         models.Habit.user_id == user.id,
+        models.Habit.archived_at.is_(None),
         models.HabitCompletion.completed_date >= filtering
     ).group_by(
-        func.to_char(
-            models.HabitCompletion.completed_date, "ID")
+        "weekday_number"
     ).all()
 
-    return weekdays_completions_rate
+    counts = {int(row.weekday_number): row.completions for row in weekdays_completions_rate}
+
+    weekday_names = {1: "Monday", 2: "Tuesday", 3: "Wednesday", 4: "Thursday", 5: "Friday", 6: "Saturday", 7: "Sunday"}
+    
+    result = []
+    for num in range(1, 8):
+        completions = counts.get(num, 0)
+        rate = completions / (active_habits * weeks) if active_habits > 0 else 0.0
+        result.append({
+            "weekday": weekday_names[num],
+            "weekday_num": num,
+            "completions": completions,
+            "rate": rate,
+        })
+    return result
 
 @router.get("/heatmap", status_code=status.HTTP_200_OK)
 @limiter.limit("10/minute")
