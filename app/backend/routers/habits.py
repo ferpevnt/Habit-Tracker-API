@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends, Request, HTTPException, status, Response
-from sqlalchemy import func, case
+from sqlalchemy import func, case, Integer
 from sqlalchemy.orm import Session
 from database import database, models, schemas
 from security.limiter import limiter
 from security.security import get_current_user
 from config.config import settings
 from typing import List, Optional
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import calendar
 
 router = APIRouter(prefix="/habits", tags=["Habits"])
@@ -223,7 +223,7 @@ def HabitGet(
         )).label("completed_today"),
         func.count(
             case(
-                (models.HabitCompletion.completed_date >= today - timedelta(days=today.weekday()), 1),
+            (models.HabitCompletion.completed_date >= today - timedelta(days=today.weekday()), 1),
             else_=None)
         ).label("completion_this_week"),
         func.count(
@@ -400,6 +400,21 @@ def HabitUpdate(
     db.commit()
     return
 
+@router.post("/{id}/restore", status_code=status.HTTP_200_OK)
+@limiter.limit("20/hour")
+def HabitRestore(
+    request: Request,
+    id: int,
+    user: models.User=Depends(get_current_user),
+    db: Session=Depends(database.get_db)):
+    
+    habit = find_habit(id, user.id, db)   
+    if habit.archived_at is None:
+        raise HTTPException(400, "Habit is not archived")
+    habit.archived_at = None
+    db.commit()
+    return
+
 @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("20/hour")
 @limiter.limit("5/minute")
@@ -410,7 +425,8 @@ def HabitArchive(
     db: Session=Depends(database.get_db)):
 
     habit = find_habit(id, user.id, db)
-    habit.archived_at = now()
+    habit.archived_at = datetime.now()
+    db.commit()
     return
 
 @router.post("/{id}/complete", status_code=status.HTTP_201_CREATED)
@@ -421,13 +437,12 @@ def HabitComplete(
     note: schemas.CompletionNote,
     request: Request,
     user: models.User=Depends(get_current_user), 
-    db: Session=Depends(database.get_db),
-    done_date: Optional[date]=None):
+    db: Session=Depends(database.get_db)):
 
     habit = find_habit(id, user.id, db)
-    if done_date is None:
-        done_date = datetime.now().date()
-    elif done_date > datetime.now().date():
+    if note.done_date is None:
+        note.done_date = datetime.now().date()
+    elif note.done_date > datetime.now().date():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Date is in the future"
@@ -436,7 +451,7 @@ def HabitComplete(
         models.HabitCompletion
     ).filter(
         models.HabitCompletion.habit_id == id,
-        models.HabitCompletion.completed_date == done_date
+        models.HabitCompletion.completed_date == note.done_date
     ).first()
     if check_completion is not None:
         raise HTTPException(
@@ -445,7 +460,7 @@ def HabitComplete(
         )
     habit_completion = models.HabitCompletion(
         habit_id = id,
-        completed_date = done_date,
+        completed_date = note.done_date,
         note = note.note
     )
         

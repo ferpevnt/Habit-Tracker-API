@@ -99,7 +99,7 @@ class HabitCreate(BaseModel):
     emoji: Optional[str] = Field(None, max_length=20, description="Habit emoji (<=20 characters)")
     color: Optional[str] = Field(None, pattern=r"^#[0-9a-fA-F]{6}$", description="Habit color ")
     category_id: Optional[int]
-    target_frequency: int
+    target_frequency: int = Field(..., ge=1, le=7)
     reminder_time: Optional[str] = Field(None, max_length=5, pattern=r"^\d{2}:\d{2}$", description="Habit reminder time")
 
 class HabitUpdate(BaseModel):
@@ -108,11 +108,12 @@ class HabitUpdate(BaseModel):
     emoji: Optional[str] = Field(None, max_length=20, description="Habit emoji (<=20 characters)")
     color: Optional[str] = Field(None, pattern=r"^#[0-9a-fA-F]{6}$", description="Habit color ")
     category_id: Optional[int]
-    target_frequency: Optional[int]
+    target_frequency: Optional[int] = Field(None, ge=1, le=7)
     reminder_time: Optional[str] = Field(None, max_length=5, pattern=r"^\d{2}:\d{2}$", description="Habit reminder time")
 
 class CompletionNote(BaseModel):
     note: Optional[str] = Field(None, min_length=3, max_length=500, description="Habit completion note (3-500 characters)")
+    done_date: Optional[datetime]=None
 
 class HabitOut(BaseModel):
     id: int
@@ -155,3 +156,26 @@ class HabitDetailed(BaseModel):
     longest_streak: int
     best_weekdays: Optional[List[str]] = None
     worst_weekdays: Optional[List[str]] = None
+
+# ===== STATISTICS =====
+class WeekdaysStats(BaseModel):
+    weekday_number: int
+    completions: int
+    completion_rate: float
+
+class CategoryStats(BaseModel):
+    id: int
+    name: str
+    emoji: Optional[str]
+    habits_count: int
+    completions: int
+    completion_rate: float
+
+class UncategorizedStats(BaseModel):
+    habits_count: int
+    completions: int
+    completion_rate: float
+
+class ByCategory(BaseModel):
+    categories: List[CategoryStats]
+    uncategorized: UncategorizedStats

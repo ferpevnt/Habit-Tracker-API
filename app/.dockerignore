@@ -9,3 +9,8 @@
 **/Dockerfile
 **/.dockerignore
 frontend/
+config/.env
+__pycache__
+*.pyc
+.pytest_cache
+.git
