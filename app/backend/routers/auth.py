@@ -5,7 +5,7 @@ from security.limiter import limiter
 from security.security import hash_password, verify_password, create_access_token, get_current_user, verify_token
 from config.config import settings
 from security.redis_client import redis_client
-
+from fastapi.responses import JSONResponse
 router = APIRouter(prefix="/auth", tags=["Authorization"])
 
 @router.post("/signup", status_code=status.HTTP_201_CREATED)
@@ -102,7 +102,20 @@ def RefreshToken(
     request: Request,
     db: Session = Depends(database.get_db)):
 
-    user = verify_token(request, db, "refresh_token", "refresh")
+    def delete_cookies():
+        error_response = JSONResponse(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            content={"detail": "Not authorized"}
+        )
+        error_response.delete_cookie("access_token")
+        error_response.delete_cookie("refresh_token")
+        return error_response
+    try:
+        user = verify_token(request, db, "refresh_token", "refresh")
+    except HTTPException:
+        error_response = delete_cookies()
+        return error_response
+
     token = request.cookies.get("refresh_token")
     try:
         payload = jwt.decode(
@@ -111,26 +124,21 @@ def RefreshToken(
             algorithms=[settings.ALGORITHM]
         )
     except JWTError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Not authorized"
-        )
-    
+        error_response = delete_cookies()
+        return error_response
+
     jti = payload.get("jti")
     if jti is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token missing jti"
-        )
+        error_response = delete_cookies()
+        return error_response
 
     redis_key = f"refresh_token:{user.id}:{jti}"
     if redis_client.get(redis_key) is None:
         for key in redis_client.scan_iter(match=f"refresh_token:{user.id}:*"):
             redis_client.delete(key)
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token reused"
-        )
+        error_response = delete_cookies()
+        return error_response
+        
     redis_client.delete(redis_key)
 
     access_token = create_access_token(
