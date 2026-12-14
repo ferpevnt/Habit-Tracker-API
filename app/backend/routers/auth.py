@@ -4,6 +4,7 @@ from database import database, models, schemas
 from security.limiter import limiter
 from security.security import hash_password, verify_password, create_access_token, get_current_user, verify_token
 from config.config import settings
+from security.redis_client import redis_client
 
 router = APIRouter(prefix="/auth", tags=["Authorization"])
 
@@ -85,6 +86,13 @@ def Login(
         samesite="lax",
         max_age=settings.REFRESH_TOKEN_EXPIRE_MINUTES * 60
     )
+    payload = jwt.decode(
+        refresh_token,
+        setting.SECRET_KEY,
+        algorithms=[settings.ALGORITHM]
+    )
+    
+    redis_client.setex(f"refresh_token:{user_data.id}:{payload["jti"]}", settings.REFRESH_TOKEN_EXPIRE_MINUTES * 60, "1")
     return new_response
 
 @router.post("/refresh", status_code=status.HTTP_200_OK)
@@ -92,10 +100,57 @@ def Login(
 @limiter.limit("10/minute")
 def RefreshToken(
     request: Request,
-    db: Session=Depends(database.get_db)):
-    
+    db: Session = Depends(database.get_db)):
+
     user = verify_token(request, db, "refresh_token", "refresh")
-    access_token = create_access_token(user.id, settings.ACCESS_TOKEN_EXPIRE_MINUTES, "access")
+    token = request.cookies.get("refresh_token")
+    try:
+        payload = jwt.decode(
+            token,
+            settings.SECRET_KEY,
+            algorithms=[settings.ALGORITHM]
+        )
+    except JWTError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authorized"
+        )
+    
+    jti = payload.get("jti")
+    if jti is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token missing jti"
+        )
+
+    redis_key = f"refresh_token:{user.id}:{jti}"
+    if redis_client.get(redis_key) is None:
+        for key in redis_client.scan_iter(match=f"refresh_token:{user.id}:*"):
+            redis_client.delete(key)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token reused"
+        )
+    redis_client.delete(redis_key)
+
+    access_token = create_access_token(
+        user.id, settings.ACCESS_TOKEN_EXPIRE_MINUTES, "access"
+    )
+    refresh_token = create_access_token(
+        user.id, settings.REFRESH_TOKEN_EXPIRE_MINUTES, "refresh"
+    )
+    new_payload = jwt.decode(
+        refresh_token,
+        settings.SECRET_KEY,
+        algorithms=[settings.ALGORITHM]
+    )
+    new_jti = new_payload["jti"]
+
+    redis_client.setex(
+        f"refresh_token:{user.id}:{new_jti}",
+        settings.REFRESH_TOKEN_EXPIRE_MINUTES * 60,
+        "1"
+    )
     new_response = Response(status_code=status.HTTP_200_OK)
     new_response.set_cookie(
         key="access_token",
@@ -104,6 +159,14 @@ def RefreshToken(
         secure=False,
         samesite="lax",
         max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60
+    )
+    new_response.set_cookie(
+        key="refresh_token",
+        value=refresh_token,
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        max_age=settings.REFRESH_TOKEN_EXPIRE_MINUTES * 60
     )
     return new_response
 

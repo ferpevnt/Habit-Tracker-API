@@ -5,6 +5,7 @@ from jose import jwt, JWTError
 from datetime import datetime, timedelta, timezone
 from config.config import settings
 from database import database, models
+import uuid
 
 pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
 
@@ -19,7 +20,8 @@ def create_access_token(user_id: int, minutes_amount: int, token_type: str) -> s
     payload = {
         "sub": str(user_id),
         "exp": expire,
-        "type": token_type
+        "type": token_type,
+        "jti": str(uuid.uuid4())
     }
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
