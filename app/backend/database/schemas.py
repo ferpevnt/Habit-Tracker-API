@@ -6,7 +6,6 @@ import re
 # ===== AUTH =====
 class UserCreate(BaseModel):
     name: str = Field(..., min_length=3, max_length=40, description="User's name (3-40 characters)")
-    email: EmailStr = Field(..., description="User's email")
     password: str = Field(..., min_length=8, max_length=56, description="User's password (8-56 chars, must include uppercase, lowercase, digit, special)")
     confirm_password: str = Field(..., min_length=8, max_length=56, description="User's confirm password (must match password)")
 

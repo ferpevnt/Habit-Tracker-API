@@ -6,6 +6,11 @@ from security.security import hash_password, verify_password, create_access_toke
 from config.config import settings
 from security.redis_client import redis_client
 from fastapi.responses import JSONResponse
+from pydantic import EmailStr
+from security.email import send_verification_code
+import secrets
+import string
+
 router = APIRouter(prefix="/auth", tags=["Authorization"])
 
 @router.post("/signup", status_code=status.HTTP_201_CREATED)
@@ -16,10 +21,23 @@ def SignUp(
     request: Request,
     db: Session = Depends(database.get_db)):
     
+    check_token = request.cookies.get("check_token")
+    if check_token is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Unvalidated email"
+        )
+    email = redis_client.get(f"email_check:{check_token}")
+    if email is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Unvalidated email"
+        )
+    
     existing_email = db.query(
         models.User
     ).filter(
-        models.User.email == user.email
+        models.User.email == email
     ).first()
     if existing_email:
         raise HTTPException(
@@ -30,13 +48,17 @@ def SignUp(
     password_hashed = hash_password(user.password)
     new_user = models.User(
         name = user.name,
-        email = user.email,
+        email = email,
         hashed_password = password_hashed
     )
     db.add(new_user)
     db.commit()
-
-    return Response(status_code=status.HTTP_201_CREATED)
+    
+    redis_client.delete(f"email_check:{check_token}")
+    
+    new_response = Response(status_code=status.HTTP_201_CREATED)
+    new_response.delete_cookie("check_token")
+    return new_response
 
 @router.post("/login")
 # @limiter.limit("3/minute")
@@ -46,6 +68,7 @@ def Login(
     request: Request,
     db: Session = Depends(database.get_db)):
 
+    user.email = user.email.lower()
     password = user.password
     user_data = db.query(
         models.User.id,
@@ -192,3 +215,76 @@ def UserInfo(
     request: Request,
     user: models.User=Depends(get_current_user)):
     return user
+
+@router.post("/email", status_code=status.HTTP_200_OK)
+@limiter.limit("10/minute")
+async def CheckEmailSend(
+    request: Request,
+    email: EmailStr,
+    db: Session=Depends(database.get_db)):
+
+    email = email.lower()
+    email_check = db.query(
+        models.User
+    ).filter(
+        models.User.email == email
+    ).first()
+    if email_check is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email already registered"
+        )
+
+    code = "".join(secrets.choice(string.digits) for _ in range(6))
+    try:
+        await send_verification_code(email, code)
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to send email"
+        )
+    redis_client.setex(f"email_code:{email}",10 * 60, code)
+
+    return {"message": "Code sent"}
+
+@router.post("/email/confirm", status_code=status.HTTP_200_OK)
+@limiter.limit("10/minute")
+def CheckEmailConfirm(
+    request: Request,
+    email: EmailStr,
+    code: str,
+    db: Session=Depends(database.get_db)):
+
+    email = email.lower()
+    email_check = db.query(
+            models.User
+        ).filter(
+            models.User.email == email
+        ).first()
+    if email_check is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email already registered"
+        )
+
+    redis_code = redis_client.get(f"email_code:{email}")
+    if redis_code is None or redis_code != code:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Wrong validation code"
+        )
+    redis_client.delete(f"email_code:{email}")
+    check_token = secrets.token_urlsafe(32)
+    redis_client.setex(f"email_check:{check_token}", 10 * 60, email)
+    new_response = Response(status_code=status.HTTP_200_OK)
+    new_response.set_cookie(
+        key="check_token",
+        value=check_token,
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        max_age=10 * 60
+    )
+    return new_response
+
+    

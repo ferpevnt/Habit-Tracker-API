@@ -70,16 +70,16 @@ class Settings:
     )
 
     # ===== EMAIL (uncomment when needed) =====
-    # MAIL_USERNAME: str = _require("MAIL_USERNAME", example="you@gmail.com")
-    # MAIL_PASSWORD: str = _require("MAIL_PASSWORD", example="app_password")
-    # MAIL_FROM: str = _require("MAIL_FROM", example="you@gmail.com")
-    # MAIL_FROM_NAME: str = os.getenv("MAIL_FROM_NAME", "App")
-    # MAIL_PORT: int = _require_int("MAIL_PORT", example="587")
-    # MAIL_SERVER: str = _require("MAIL_SERVER", example="smtp.gmail.com")
-    # MAIL_STARTTLS: bool = _require_bool("MAIL_STARTTLS")
-    # MAIL_SSL_TLS: bool = _require_bool("MAIL_SSL_TLS")
-    # USE_CREDENTIALS: bool = _require_bool("USE_CREDENTIALS")
-    # VALIDATE_CERTS: bool = _require_bool("VALIDATE_CERTS")
+    MAIL_USERNAME: str = _require("MAIL_USERNAME", example="you@gmail.com")
+    MAIL_PASSWORD: str = _require("MAIL_PASSWORD", example="app_password")
+    MAIL_FROM: str = _require("MAIL_FROM", example="you@gmail.com")
+    MAIL_FROM_NAME: str = os.getenv("MAIL_FROM_NAME", "App")
+    MAIL_PORT: int = _require_int("MAIL_PORT", example="587")
+    MAIL_SERVER: str = _require("MAIL_SERVER", example="smtp.gmail.com")
+    MAIL_STARTTLS: bool = _require_bool("MAIL_STARTTLS")
+    MAIL_SSL_TLS: bool = _require_bool("MAIL_SSL_TLS")
+    USE_CREDENTIALS: bool = _require_bool("USE_CREDENTIALS")
+    VALIDATE_CERTS: bool = _require_bool("VALIDATE_CERTS")
 
     # ===== AI (uncomment when needed) =====
     # AI_API_KEY: str = _require("AI_API_KEY", example="your_api_key")
