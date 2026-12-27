@@ -26,8 +26,8 @@ passlib[argon2]
 bcrypt
 
 # ===== EMAIL (uncomment when needed) =====
-# fastapi-mail
-# jinja2
+fastapi-mail
+jinja2
 
 # ===== BACKGROUND TASKS (uncomment when needed) =====
 # celery

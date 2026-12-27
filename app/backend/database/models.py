@@ -9,11 +9,6 @@ class User(Base):
     name = Column(String(30), nullable=False)
     email = Column(String, nullable=False, unique=True, index=True)
     hashed_password = Column(String, nullable=False)
-    is_verified = Column(
-        Boolean,
-        default=False,
-        server_default=text("false"),
-        nullable=False)
     timezone = Column(String, nullable=False, default="UTC")
     created_at = Column(
         TIMESTAMP(timezone=True),
