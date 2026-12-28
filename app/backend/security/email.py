@@ -31,3 +31,33 @@ async def send_verification_code(email: str, code):
         subtype="html"
     )
     await fm.send_message(message)
+
+async def send_reset_password_code(email: str, code):
+
+    message = MessageSchema(
+        subject="Reset password - Habit Tracker",
+        recipients=[email],
+        body=f"""
+        <h2> Welcome to Habit Tracker!</h2>
+        <p>This is your validation code to reset your password:</p>
+        <p>{code}</p>
+        <p>This code expires in 10 minutes</p>
+        """,
+        subtype="html"
+    )
+    await fm.send_message(message)
+
+async def send_update_email_code(email: str, code):
+
+    message = MessageSchema(
+        subject="Update email - Habit Tracker",
+        recipients=[email],
+        body=f"""
+        <h2> Welcome to Habit Tracker!</h2>
+        <p>This is your validation code to update your email:</p>
+        <p>{code}</p>
+        <p>This code expires in 10 minutes</p>
+        """,
+        subtype="html"
+    )
+    await fm.send_message(message)
