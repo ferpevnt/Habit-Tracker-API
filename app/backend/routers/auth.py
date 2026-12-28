@@ -14,8 +14,8 @@ import string
 router = APIRouter(prefix="/auth", tags=["Authorization"])
 
 @router.post("/signup", status_code=status.HTTP_201_CREATED)
-@limiter.limit("2/minute")
-@limiter.limit("3/hour")
+@limiter.limit("3/minute")
+@limiter.limit("7/hour")
 def SignUp(
     user: schemas.UserCreate,
     request: Request,
@@ -61,8 +61,8 @@ def SignUp(
     return new_response
 
 @router.post("/login")
-# @limiter.limit("3/minute")
-# @limiter.limit("5/hour")
+@limiter.limit("3/minute")
+@limiter.limit("10/hour")
 def Login(
     user: schemas.UserLogin,
     request: Request,
@@ -119,8 +119,7 @@ def Login(
     return new_response
 
 @router.post("/refresh", status_code=status.HTTP_200_OK)
-@limiter.limit("30/hour")
-@limiter.limit("10/minute")
+@limiter.limit("15/minute")
 def RefreshToken(
     request: Request,
     db: Session = Depends(database.get_db)):
@@ -202,14 +201,16 @@ def RefreshToken(
     return new_response
 
 @router.post("/logout", status_code=status.HTTP_200_OK)
-def LogOut():
+@limiter.limit("10/minute")
+def LogOut(request: Request):
     new_response = Response(status_code=status.HTTP_200_OK)
     new_response.delete_cookie("access_token")
     new_response.delete_cookie("refresh_token")
     return new_response
 
 @router.post("/email", status_code=status.HTTP_200_OK)
-@limiter.limit("10/minute")
+@limiter.limit("3/minute")
+@limiter.limit("5/hour")
 async def CheckEmailSend(
     request: Request,
     email: EmailStr,
@@ -240,7 +241,8 @@ async def CheckEmailSend(
     return {"message": "Code sent"}
 
 @router.post("/email/confirm", status_code=status.HTTP_200_OK)
-@limiter.limit("10/minute")
+@limiter.limit("3/minute")
+@limiter.limit("10/hour")
 def CheckEmailConfirm(
     request: Request,
     email: EmailStr,
