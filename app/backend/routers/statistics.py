@@ -8,7 +8,8 @@ from config.config import settings
 from typing import List, Optional
 from datetime import date, datetime, timedelta
 import calendar
-
+import json
+from security.redis_client import redis_client
 router = APIRouter(prefix="/stats", tags=["Statistics"])
 
 def get_period(period: str, today: date) -> tuple[date, float]:
@@ -36,6 +37,11 @@ def StatsGet(
     period: str,
     user: models.User=Depends(get_current_user),
     db: Session=Depends(database.get_db)):   
+
+    cached = redis_client.get(f"stats:overview:{user.id}:{period}")
+    
+    if cached is not None:
+        return json.loads(cached)
 
     today = datetime.now().date()
     filtering, weeks = get_period(period, today)
@@ -102,29 +108,33 @@ def StatsGet(
     expected = sum(h.target_frequency * weeks for h in habits_completions)
     completion_rate = total_completions / expected if expected > 0 else 0.0
     
-    return {
-    "period": period,
-    "total_habits": habits.total_habits,
-    "active_habits": habits.active_habits,
-    "archived_habits": habits.archived_habits,
-    "total_completions": total_completions,
-    "completion_rate": completion_rate,
-    "total_categories": total_categories,
-    "best_habit": {
-        "id": best_habit.id,
-        "title": best_habit.title,
-        "emoji": best_habit.emoji,
-        "completion_rate": float(best_habit.completion_rate),
-        "completions": best_habit.total_completions,
-    } if best_habit else None,
-    "worst_habit": {
-        "id": worst_habit.id,
-        "title": worst_habit.title,
-        "emoji": worst_habit.emoji,
-        "completion_rate": float(worst_habit.completion_rate),
-        "completions": worst_habit.total_completions,
-    } if worst_habit and best_habit and best_habit.id != worst_habit.id else None,
-    }
+    result = {
+        "period": period,
+        "total_habits": habits.total_habits,
+        "active_habits": habits.active_habits,
+        "archived_habits": habits.archived_habits,
+        "total_completions": total_completions,
+        "completion_rate": completion_rate,
+        "total_categories": total_categories,
+        "best_habit": {
+            "id": best_habit.id,
+            "title": best_habit.title,
+            "emoji": best_habit.emoji,
+            "completion_rate": float(best_habit.completion_rate),
+            "completions": best_habit.total_completions,
+        } if best_habit else None,
+        "worst_habit": {
+            "id": worst_habit.id,
+            "title": worst_habit.title,
+            "emoji": worst_habit.emoji,
+            "completion_rate": float(worst_habit.completion_rate),
+            "completions": worst_habit.total_completions,
+        } if worst_habit and best_habit and best_habit.id != worst_habit.id else None,
+        }
+    
+    redis_client.setex(f"stats:overview:{user.id}:{period}", 120, json.dumps(result))
+
+    return result
 
 @router.get("/weekdays", status_code=status.HTTP_200_OK, response_model=List[schemas.WeekdaysStats])
 @limiter.limit("10/minute")
@@ -133,6 +143,11 @@ def StatsWeekdays(
     period: str,
     user: models.User=Depends(get_current_user),
     db: Session=Depends(database.get_db)):
+
+    cached = redis_client.get(f"stats:weekdays:{user.id}:{period}")
+    
+    if cached is not None:
+        return json.loads(cached)
 
     today = datetime.now().date()
     filtering, weeks = get_period(period, today)
@@ -179,6 +194,9 @@ def StatsWeekdays(
             "completions": completions,
             "rate": rate,
         })
+    
+    redis_client.setex(f"stats:weekdays:{user.id}:{period}", 120, json.dumps(result))
+
     return result
 
 @router.get("/heatmap", status_code=status.HTTP_200_OK)
@@ -189,6 +207,11 @@ def Heatmap(
     habit_id: Optional[int]=None,
     user: models.User=Depends(get_current_user),
     db: Session=Depends(database.get_db)):
+
+    cached = redis_client.get(f"stats:heatmap:{user.id}:{year}:{habit_id or 'all'}")
+    
+    if cached is not None:
+        return json.loads(cached)
 
     if year < 2000 or year > 2100:
         raise HTTPException(
@@ -237,7 +260,11 @@ def Heatmap(
         })
         current += timedelta(days=1)
 
-    return {"year": year, "days": days}
+    result = {"year": year, "days": days}
+    
+    redis_client.setex(f"stats:heatmap:{user.id}:{year}:{habit_id or 'all'}", 120, json.dumps(result))
+
+    return result
 
 @router.get("/by-category", status_code=status.HTTP_200_OK, response_model=schemas.ByCategory)
 @limiter.limit("10/minute")
@@ -246,6 +273,11 @@ def StatsCategories(
     period: str,
     user: models.User=Depends(get_current_user),
     db: Session=Depends(database.get_db)):
+
+    cached = redis_client.get(f"stats:by_category:{user.id}:{period}")
+    
+    if cached is not None:
+        return json.loads(cached)
 
     today = datetime.now().date()
     filtering, weeks = get_period(period, today)
@@ -299,7 +331,7 @@ def StatsCategories(
            "completion_rate": row.completions / (row.habits_count * weeks) if row.habits_count > 0 else 0.0
         })
 
-    return {
+    result = {
        "categories": categories,
        "uncategorized": {
            "habits_count": uncategorized_stats.habits_count,
@@ -307,3 +339,8 @@ def StatsCategories(
            "completion_rate": uncategorized_stats.completions / (uncategorized_stats.habits_count * weeks) if uncategorized_stats.habits_count > 0 else 0.0
        },
     }
+    
+    redis_client.setex(f"stats:by_category:{user.id}:{period}", 120, json.dumps(result))
+
+    return result
+       
