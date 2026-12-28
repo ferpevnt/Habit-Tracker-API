@@ -74,7 +74,8 @@ def UserInfoUpdate(
     return
 
 @router.put("/password", status_code=status.HTTP_200_OK)
-@limiter.limit("5/minute")
+@limiter.limit("3/minute")
+@limiter.limit("5/hour")
 def UserPasswordUpdate(
     request: Request,
     update_data: schemas.UserPasswordUpdate,
@@ -95,7 +96,8 @@ def UserPasswordUpdate(
     return new_response    
 
 @router.post("/forgot_password", status_code=status.HTTP_200_OK)
-@limiter.limit("5/minute")
+@limiter.limit("3/minute")
+@limiter.limit("5/hour")
 async def UserForgotPassword(request: Request, email: EmailStr):
 
     email = email.lower()
@@ -113,7 +115,8 @@ async def UserForgotPassword(request: Request, email: EmailStr):
     return {"message": "Code sent"}
 
 @router.post("/reset_password", status_code=status.HTTP_200_OK)
-@limiter.limit("5/minute")
+@limiter.limit("3/minute")
+@limiter.limit("10/hour")
 def UserResetPassword(
     request: Request,
     update_data: schemas.UserResetPassword,
@@ -153,7 +156,8 @@ def UserResetPassword(
     return new_response
 
 @router.post("/email", status_code=status.HTTP_200_OK)
-@limiter.limit("5/minute")
+@limiter.limit("3/minute")
+@limiter.limit("5/hour")
 async def UserEmailSendCode(
     new_email: EmailStr,
     user: models.User=Depends(get_current_user),
@@ -186,7 +190,8 @@ async def UserEmailSendCode(
     return {"message": "Code sent"}
 
 @router.put("/email", status_code=status.HTTP_200_OK)
-@limiter.limit("5/minute")
+@limiter.limit("3/minute")
+@limiter.limit("10/hour")
 def UserEmailUpdate(
     update_data: schemas.UserEmailUpdate,
     user: models.User=Depends(get_current_user),
