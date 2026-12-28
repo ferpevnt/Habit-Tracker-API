@@ -1,9 +1,10 @@
 from pydantic import BaseModel, EmailStr, Field, model_validator, field_validator
 from typing import Optional, List
 from datetime import datetime
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import re
 
-# ===== AUTH =====
+# ===== AUTH + PROFILE =====
 class UserCreate(BaseModel):
     name: str = Field(..., min_length=3, max_length=40, description="User's name (3-40 characters)")
     password: str = Field(..., min_length=8, max_length=56, description="User's password (8-56 chars, must include uppercase, lowercase, digit, special)")
@@ -41,6 +42,66 @@ class UserOut(BaseModel):
     
     model_config = {"from_attributes": True}
 
+class UserInfoUpdate(BaseModel):
+    name: Optional[str] = Field(None, min_length=3, max_length=40, description="User's name (3-40 characters)")
+    timezone: Optional[str] = Field(None, description="User's timezone")
+    
+    @field_validator("timezone")
+    @classmethod
+    def validate_timezone(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        try:
+            ZoneInfo(value)
+        except ZoneInfoNotFoundError:
+            raise ValueError(f"Invalid timezone: {value}")
+        return value
+
+class UserPasswordUpdate(BaseModel):
+    current_password: str = Field(..., min_length=8, max_length=56, description="User's current password")
+    new_password: str = Field(..., min_length=8, max_length=56, description="User's password (8-56 chars, must include uppercase, lowercase, digit, special)")
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_password_strength(cls, value: str) -> str:
+        if not re.search(r"[A-Z]", value):
+            raise ValueError("Password must have at least one capital letter")
+        if not re.search(r"[a-z]", value):
+            raise ValueError("Password must have at least one lower letter")
+        if not re.search(r"[0-9]", value):
+            raise ValueError("Password must have at least one digit")
+        if not re.search(r"[!@#$%^&*(),.?\":{}|<>]", value):
+            raise ValueError("Password must have at least one special symbol")
+        return value
+
+    @model_validator(mode="after")
+    def validate_password_match(self):
+        if self.current_password == self.new_password:
+            raise ValueError("New password must differ from current")  
+        return self
+
+class UserResetPassword(BaseModel):
+    email: EmailStr
+    code: str
+    new_password: str = Field(..., min_length=8, max_length=56, description="User's password (8-56 chars, must include uppercase, lowercase, digit, special)")
+    
+    @field_validator("new_password")
+    @classmethod
+    def validate_password_strength(cls, value: str) -> str:
+        if not re.search(r"[A-Z]", value):
+            raise ValueError("Password must have at least one capital letter")
+        if not re.search(r"[a-z]", value):
+            raise ValueError("Password must have at least one lower letter")
+        if not re.search(r"[0-9]", value):
+            raise ValueError("Password must have at least one digit")
+        if not re.search(r"[!@#$%^&*(),.?\":{}|<>]", value):
+            raise ValueError("Password must have at least one special symbol")
+        return value
+
+class UserEmailUpdate(BaseModel):
+    new_email: EmailStr
+    code: str
+    current_password: str = Field(..., min_length=8, max_length=56, description="User's current password")
 # ===== CATEGORIES =====
 class CategoryGet(BaseModel):
     id: int
