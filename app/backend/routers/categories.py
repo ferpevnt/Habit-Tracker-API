@@ -121,9 +121,9 @@ def CategoryCreate(
     return 
 
 @router.put("/{id}", status_code=status.HTTP_200_OK)
-# @limiter.limit("30/hour")
+@limiter.limit("30/hour")
 def CategoryUpdate(
-    # request: Request,
+    request: Request,
     id: int,
     category: schemas.CategoryUpdate,
     user: models.User=Depends(get_current_user),
