@@ -39,6 +39,7 @@ def StatsGet(
     db: Session=Depends(database.get_db)):   
 
     cached = redis_client.get(f"stats:overview:{user.id}:{period}")
+    
     if cached is not None:
         return json.loads(cached)
 
@@ -130,6 +131,7 @@ def StatsGet(
             "completions": worst_habit.total_completions,
         } if worst_habit and best_habit and best_habit.id != worst_habit.id else None,
         }
+    
     redis_client.setex(f"stats:overview:{user.id}:{period}", 120, json.dumps(result))
 
     return result
@@ -143,6 +145,7 @@ def StatsWeekdays(
     db: Session=Depends(database.get_db)):
 
     cached = redis_client.get(f"stats:weekdays:{user.id}:{period}")
+    
     if cached is not None:
         return json.loads(cached)
 
@@ -191,6 +194,7 @@ def StatsWeekdays(
             "completions": completions,
             "rate": rate,
         })
+    
     redis_client.setex(f"stats:weekdays:{user.id}:{period}", 120, json.dumps(result))
 
     return result
@@ -205,6 +209,7 @@ def Heatmap(
     db: Session=Depends(database.get_db)):
 
     cached = redis_client.get(f"stats:heatmap:{user.id}:{year}:{habit_id or 'all'}")
+    
     if cached is not None:
         return json.loads(cached)
 
@@ -256,6 +261,7 @@ def Heatmap(
         current += timedelta(days=1)
 
     result = {"year": year, "days": days}
+    
     redis_client.setex(f"stats:heatmap:{user.id}:{year}:{habit_id or 'all'}", 120, json.dumps(result))
 
     return result
@@ -269,6 +275,7 @@ def StatsCategories(
     db: Session=Depends(database.get_db)):
 
     cached = redis_client.get(f"stats:by_category:{user.id}:{period}")
+    
     if cached is not None:
         return json.loads(cached)
 
@@ -332,6 +339,7 @@ def StatsCategories(
            "completion_rate": uncategorized_stats.completions / (uncategorized_stats.habits_count * weeks) if uncategorized_stats.habits_count > 0 else 0.0
        },
     }
+    
     redis_client.setex(f"stats:by_category:{user.id}:{period}", 120, json.dumps(result))
 
     return result
