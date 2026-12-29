@@ -10,6 +10,7 @@ from pydantic import EmailStr
 from security.email import send_verification_code
 import secrets
 import string
+from jose import jwt
 
 router = APIRouter(prefix="/auth", tags=["Authorization"])
 
@@ -111,7 +112,7 @@ def Login(
     )
     payload = jwt.decode(
         refresh_token,
-        setting.SECRET_KEY,
+        settings.SECRET_KEY,
         algorithms=[settings.ALGORITHM]
     )
     

@@ -36,7 +36,6 @@ class UserLogin(BaseModel):
 class UserOut(BaseModel):
     name: str
     email: EmailStr
-    is_verified: bool
     timezone: str
     created_at: datetime
     
