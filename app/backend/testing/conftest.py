@@ -15,6 +15,7 @@ from database import models
 from testcontainers.community.postgres import PostgresContainer
 import fakeredis
 from security.security import get_current_user, hash_password
+from datetime import date, datetime, timedelta
 
 @pytest.fixture(scope="session")
 def postgres_container():
@@ -108,3 +109,69 @@ def other_category(db, other_user):
     db.commit()
     db.refresh(category)
     return category
+
+@pytest.fixture
+def test_category(db, test_user):
+    category = models.Category(
+        user_id=test_user.id,
+        name="Test Category",
+    )
+    db.add(category)
+    db.commit()
+    db.refresh(category)
+    return category
+
+@pytest.fixture
+def other_category(db, other_user):
+    category = models.Category(
+        user_id=other_user.id,
+        name="Other Category",
+    )
+    db.add(category)
+    db.commit()
+    db.refresh(category)
+    return category
+
+
+@pytest.fixture
+def test_habit(db, test_user):
+    habit = models.Habit(
+        user_id=test_user.id,
+        title="Test Habit",
+        description="Test description",
+        emoji="🎯",
+        color="#8b5cf6",
+        target_frequency=7,
+        reminder_time="09:00",
+    )
+    db.add(habit)
+    db.commit()
+    db.refresh(habit)
+    return habit
+
+@pytest.fixture
+def archived_habit(db, test_user):
+    habit = models.Habit(
+        user_id=test_user.id,
+        title="Archived Habit",
+        color="#8b5cf6",
+        target_frequency=7,
+        archived_at=datetime.now(),
+    )
+    db.add(habit)
+    db.commit()
+    db.refresh(habit)
+    return habit
+
+@pytest.fixture
+def other_habit(db, other_user):
+    habit = models.Habit(
+        user_id=other_user.id,
+        title="Other Habit",
+        color="#8b5cf6",
+        target_frequency=7,
+    )
+    db.add(habit)
+    db.commit()
+    db.refresh(habit)
+    return habit

@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Request, HTTPException, status, Response
-from sqlalchemy import func, case, Integer
+from sqlalchemy import func, case, Integer, text, extract
 from sqlalchemy.orm import Session
 from database import database, models, schemas
 from security.limiter import limiter
@@ -259,6 +259,11 @@ def HabitGet(
         models.Habit.id,
         models.Category.id
     ).first()
+    if habit is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Habit not found"
+        )
 
     row_number = func.row_number().over(
         order_by=models.HabitCompletion.completed_date.desc()
@@ -293,12 +298,12 @@ def HabitGet(
         longest_streak = max(s.streak_days_count for s in habits_streak)
 
     weekday_counts = db.query(
-        func.to_char(models.HabitCompletion.completed_date, "Day").label("weekday"),
+        extract("isodow", models.HabitCompletion.completed_date).label("weekday_num"),
         func.count().label("count")
     ).filter(
         models.HabitCompletion.habit_id == id,
     ).group_by(
-        func.to_char(models.HabitCompletion.completed_date, "Day").label("weekday")        
+        extract("isodow", models.HabitCompletion.completed_date)
     ).subquery()
 
     weekday_max_count = db.query(
@@ -309,23 +314,27 @@ def HabitGet(
             func.min(weekday_counts.c.count)
         ).scalar_subquery()
 
+    weekday_names = {
+            1: "Monday", 2: "Tuesday", 3: "Wednesday", 4: "Thursday",
+            5: "Friday", 6: "Saturday", 7: "Sunday"
+        }
     if weekday_max_count is not None:
         best_weekdays = db.query(
-            weekday_counts.c.weekday
+            weekday_counts.c.weekday_num
         ).filter(
             weekday_counts.c.count == weekday_max_count
         ).all()
-        best_weekdays = [row.weekday for row in best_weekdays]
+        best_weekdays = [weekday_names[row.weekday_num] for row in best_weekdays]
     else:
         best_weekdays = None
-
+    
     if weekday_min_count is not None:    
         worst_weekdays = db.query(
-            weekday_counts.c.weekday
+            weekday_counts.c.weekday_num
         ).filter(
             weekday_counts.c.count == weekday_min_count
         ).all()
-        worst_weekdays = [row.weekday for row in worst_weekdays]
+        worst_weekdays = [weekday_names[row.weekday_num] for row in worst_weekdays]
     else:
         worst_weekdays = None
     
