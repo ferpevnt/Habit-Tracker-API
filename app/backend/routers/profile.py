@@ -159,6 +159,7 @@ def UserResetPassword(
 @limiter.limit("3/minute")
 @limiter.limit("5/hour")
 async def UserEmailSendCode(
+    request: Request,
     new_email: EmailStr,
     user: models.User=Depends(get_current_user),
     db: Session=Depends(database.get_db)):
@@ -193,6 +194,7 @@ async def UserEmailSendCode(
 @limiter.limit("3/minute")
 @limiter.limit("10/hour")
 def UserEmailUpdate(
+    request: Request,
     update_data: schemas.UserEmailUpdate,
     user: models.User=Depends(get_current_user),
     db: Session=Depends(database.get_db)):

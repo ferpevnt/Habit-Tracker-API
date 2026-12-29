@@ -113,8 +113,9 @@ def CategoryCreate(
     new_category = models.Category(
         user_id = user.id,
         name = category.name,
-        emoji = category.emoji,
-        color = category.color)
+        emoji = category.emoji)
+    if category.color is not None:
+        new_category.color = category.color
     
     db.add(new_category)
     db.commit()

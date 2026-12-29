@@ -16,10 +16,6 @@ python-dotenv
 slowapi
 redis
 
-# ===== TESTING =====
-pytest
-httpx
-
 # ===== AUTH =====
 python-jose[cryptography]
 passlib[argon2]
@@ -31,6 +27,3 @@ jinja2
 
 # ===== BACKGROUND TASKS (uncomment when needed) =====
 # celery
-
-# ===== HTTP CLIENT (for third-party APIs) =====
-# httpx

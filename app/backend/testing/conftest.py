@@ -1,23 +1,110 @@
+import sys
+import os
+backend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+app_dir = os.path.abspath(os.path.join(backend_dir, ".."))
+sys.path.insert(0, app_dir)
+sys.path.insert(0, backend_dir)
+
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from database.database import Base, get_db
 from main import app
-from security.redis_client import redis_client
+from database import models
+from testcontainers.community.postgres import PostgresContainer
+import fakeredis
+from security.security import get_current_user, hash_password
 
+@pytest.fixture(scope="session")
+def postgres_container():
+    with PostgresContainer("postgres:15") as postgres:
+        yield postgres
 
-@pytest.fixture(scope="function")
-def client():
-    return TestClient(app)
+@pytest.fixture(scope="session")
+def engine(postgres_container):
+    url = postgres_container.get_connection_url()
+    url = url.replace("postgresql+psycopg2://", "postgresql+psycopg://")
+    url = url.replace("postgresql://", "postgresql+psycopg://")
+    engine = create_engine(url)
+    Base.metadata.create_all(engine)
+    yield engine
+    Base.metadata.drop_all(engine)
+    engine.dispose()
 
+@pytest.fixture
+def db(engine):
+    SessionLocal = sessionmaker(bind=engine)
+    session = SessionLocal()
+    yield session
+    session.rollback()
+    session.close()
+    with engine.begin() as conn:
+        for table in reversed(Base.metadata.sorted_tables):
+            conn.execute(table.delete())
 
-@pytest.fixture(scope="function", autouse=True)
-def clear_redis():
-    """Clear Redis before/after each test (rate limits, cache)."""
-    try:
-        redis_client.flushdb()
-    except Exception:
-        pass
+@pytest.fixture
+def client(db):
+    def override_get_db():
+        yield db
+    app.dependency_overrides[get_db] = override_get_db
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+@pytest.fixture
+def test_user(db):
+    user = models.User(
+        name="Test User",
+        email="test@example.com",
+        hashed_password=hash_password("password"),
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user
+
+@pytest.fixture
+def auth_client(client, test_user):
+    app.dependency_overrides[get_current_user] = lambda: test_user
+    yield client
+    app.dependency_overrides.pop(get_current_user, None)
+
+@pytest.fixture(autouse=True)
+def fake_redis(monkeypatch):
+    fake = fakeredis.FakeRedis(decode_responses=True)
+    monkeypatch.setattr("security.redis_client.redis_client", fake)
+    monkeypatch.setattr("routers.auth.redis_client", fake)
+    monkeypatch.setattr("routers.profile.redis_client", fake)
+    monkeypatch.setattr("routers.statistics.redis_client", fake)
+
+    yield fake
+    fake.flushall()
+
+@pytest.fixture(autouse=True)
+def disable_limiter(monkeypatch):
+    monkeypatch.setattr("security.limiter.limiter.enabled", False)
     yield
-    try:
-        redis_client.flushdb()
-    except Exception:
-        pass
+
+@pytest.fixture
+def other_user(db):
+    user = models.User(
+        name="Other User",
+        email="other@example.com",
+        hashed_password=hash_password("password"),
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user
+
+
+@pytest.fixture
+def other_category(db, other_user):
+    category = models.Category(
+        user_id=other_user.id,
+        name="Other Category",
+    )
+    db.add(category)
+    db.commit()
+    db.refresh(category)
+    return category
