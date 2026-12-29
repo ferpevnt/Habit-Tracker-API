@@ -98,7 +98,6 @@ def other_user(db):
     db.refresh(user)
     return user
 
-
 @pytest.fixture
 def other_category(db, other_user):
     category = models.Category(
@@ -131,7 +130,6 @@ def other_category(db, other_user):
     db.commit()
     db.refresh(category)
     return category
-
 
 @pytest.fixture
 def test_habit(db, test_user):
