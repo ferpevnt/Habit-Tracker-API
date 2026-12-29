@@ -1,6 +1,6 @@
 from pydantic import BaseModel, EmailStr, Field, model_validator, field_validator
 from typing import Optional, List
-from datetime import datetime
+from datetime import datetime, date
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import re
 
@@ -159,7 +159,7 @@ class HabitCreate(BaseModel):
     description: Optional[str] = Field(None, min_length=3, max_length=100, description="Habit description (3-100 characters)")
     emoji: Optional[str] = Field(None, max_length=20, description="Habit emoji (<=20 characters)")
     color: Optional[str] = Field(None, pattern=r"^#[0-9a-fA-F]{6}$", description="Habit color ")
-    category_id: Optional[int]
+    category_id: Optional[int] = None
     target_frequency: int = Field(..., ge=1, le=7)
     reminder_time: Optional[str] = Field(None, max_length=5, pattern=r"^\d{2}:\d{2}$", description="Habit reminder time")
 
@@ -168,24 +168,24 @@ class HabitUpdate(BaseModel):
     description: Optional[str] = Field(None, min_length=3, max_length=100, description="Habit description (3-100 characters)")
     emoji: Optional[str] = Field(None, max_length=20, description="Habit emoji (<=20 characters)")
     color: Optional[str] = Field(None, pattern=r"^#[0-9a-fA-F]{6}$", description="Habit color ")
-    category_id: Optional[int]
+    category_id: Optional[int] = None
     target_frequency: Optional[int] = Field(None, ge=1, le=7)
     reminder_time: Optional[str] = Field(None, max_length=5, pattern=r"^\d{2}:\d{2}$", description="Habit reminder time")
 
 class CompletionNote(BaseModel):
     note: Optional[str] = Field(None, min_length=3, max_length=500, description="Habit completion note (3-500 characters)")
-    done_date: Optional[datetime]=None
+    done_date: Optional[date]=None
 
 class HabitOut(BaseModel):
     id: int
     title: str
-    description: Optional[str]
-    emoji: Optional[str]
-    category_id: Optional[int]
-    category_name: Optional[str]
-    category_emoji: Optional[str]
+    description: Optional[str] = None
+    emoji: Optional[str] = None
+    category_id: Optional[int] = None
+    category_name: Optional[str] = None
+    category_emoji: Optional[str] = None
     target_frequency: int
-    reminder_time: Optional[str]
+    reminder_time: Optional[str] = None
     created_at: datetime
     archived_at: Optional[datetime]
     is_completed_today: int          
@@ -198,16 +198,16 @@ class HabitOut(BaseModel):
 class HabitDetailed(BaseModel):
     id: int
     title: str
-    description: Optional[str]
-    emoji: Optional[str]
+    description: Optional[str] = None
+    emoji: Optional[str] = None
     color: str
-    category_id: Optional[int]
-    category_name: Optional[str]
-    category_emoji: Optional[str]
+    category_id: Optional[int] = None
+    category_name: Optional[str] = None
+    category_emoji: Optional[str] = None
     target_frequency: int
-    reminder_time: Optional[str]
+    reminder_time: Optional[str] = None
     created_at: datetime
-    archived_at: Optional[datetime]
+    archived_at: Optional[datetime] = None
     completed_today: int
     completion_this_week: int
     completion_this_month: int
@@ -228,7 +228,7 @@ class WeekdaysStats(BaseModel):
 class CategoryStats(BaseModel):
     id: int
     name: str
-    emoji: Optional[str]
+    emoji: Optional[str] = None
     habits_count: int
     completions: int
     completion_rate: float

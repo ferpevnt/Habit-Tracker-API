@@ -4,7 +4,7 @@ from database import models
 fake = Faker()
 
 def test_create_category_normal(auth_client, test_user, db):
-    word = fake.unique.word().capitalize()
+    word = fake.unique.lexify(text="??????").capitalize()
     response = auth_client.post(
         "/categories/",
         json={
@@ -27,7 +27,7 @@ def test_create_category_short_name(auth_client, test_user):
     assert response.status_code == 422
 
 def test_create_category_invalid_color(auth_client, test_user):
-    word = fake.word()
+    word = fake.unique.lexify(text="??????").capitalize()
     response = auth_client.post(
         "/categories/",
         json={
@@ -55,8 +55,8 @@ def test_get_categories_empty(auth_client):
     assert response.json() == []
 
 def test_get_categories_list(auth_client, test_user, db):
-    word1 = fake.unique.word()
-    word2 = fake.unique.word()
+    word1 = fake.unique.lexify(text="??????")
+    word2 = fake.unique.lexify(text="??????")
     auth_client.post("/categories/", json={"name": word1})
     auth_client.post("/categories/", json={"name": word2})
     response = auth_client.get("/categories/")
@@ -67,7 +67,7 @@ def test_get_categories_list(auth_client, test_user, db):
     assert names == {word1.capitalize(), word2.capitalize()}
 
 def test_get_category_normal(auth_client, test_user, db):
-    word = fake.unique.word()
+    word = fake.unique.lexify(text="??????")
     auth_client.post("/categories/", json={"name": word})
     category = db.query(
         models.Category
@@ -89,7 +89,7 @@ def test_get_category_other_user(auth_client, other_category):
     assert response.status_code == 404
 
 def test_get_category_habits_empty(auth_client, test_user, db):
-    word = fake.unique.word()
+    word = fake.unique.lexify(text="??????")
     auth_client.post("/categories/", json={"name": word})
     category = db.query(
         models.Category
@@ -103,7 +103,7 @@ def test_get_category_habits_empty(auth_client, test_user, db):
     assert data["habits"] == []
 
 def test_get_category_habits_with_habits(auth_client, test_user, db):
-    word = fake.unique.word()
+    word = fake.unique.lexify(text="??????")
     auth_client.post("/categories/", json={"name": word})
     category = db.query(
         models.Category).filter(
@@ -125,7 +125,7 @@ def test_get_category_habits_with_habits(auth_client, test_user, db):
     assert data["habits"][0]["title"] == "Test Habit"
 
 def test_update_category_normal(auth_client, test_user, db):
-    word = fake.unique.word()
+    word = fake.unique.lexify(text="??????")
     auth_client.post("/categories/", json={"name": word})
     category = db.query(
         models.Category
@@ -163,8 +163,8 @@ def test_update_category_other_user(auth_client, other_category):
     assert response.status_code == 404
 
 def test_update_category_duplicate(auth_client, test_user, db):
-    word1 = fake.unique.word()
-    word2 = fake.unique.word()
+    word1 = fake.unique.lexify(text="??????")
+    word2 = fake.unique.lexify(text="??????")
     auth_client.post("/categories/", json={"name": word1})
     auth_client.post("/categories/", json={"name": word2})
     category = db.query(models.Category).filter(
@@ -177,7 +177,7 @@ def test_update_category_duplicate(auth_client, test_user, db):
     assert response.status_code == 409
 
 def test_update_category_invalid_color(auth_client, test_user, db):
-    word = fake.unique.word()
+    word = fake.unique.lexify(text="??????")
     auth_client.post("/categories/", json={"name": word})
     category = db.query(
         models.Category
@@ -191,7 +191,7 @@ def test_update_category_invalid_color(auth_client, test_user, db):
     assert response.status_code == 422
 
 def test_delete_category_normal(auth_client, test_user, db):
-    word = fake.unique.word()
+    word = fake.unique.lexify(text="??????")
     auth_client.post("/categories/", json={"name": word})
     category = db.query(
         models.Category
