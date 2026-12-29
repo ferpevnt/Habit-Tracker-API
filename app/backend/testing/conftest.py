@@ -175,3 +175,18 @@ def other_habit(db, other_user):
     db.commit()
     db.refresh(habit)
     return habit
+
+@pytest.fixture
+def mock_email(monkeypatch):
+    sent_codes = {}
+
+    async def fake_send(email: str, code: str):
+        sent_codes[email] = code
+
+    monkeypatch.setattr("routers.auth.send_verification_code", fake_send, raising=False)
+    monkeypatch.setattr("routers.auth.send_reset_password_code", fake_send, raising=False)
+    monkeypatch.setattr("routers.auth.send_update_email_code", fake_send, raising=False)
+    monkeypatch.setattr("routers.profile.send_verification_code", fake_send, raising=False)
+    monkeypatch.setattr("routers.profile.send_reset_password_code", fake_send, raising=False)
+    monkeypatch.setattr("routers.profile.send_update_email_code", fake_send, raising=False)
+    yield sent_codes
