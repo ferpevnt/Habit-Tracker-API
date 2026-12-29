@@ -21,12 +21,9 @@ app.add_middleware(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-Base.metadata.create_all(engine)
+# Base.metadata.create_all(engine)
 
 app.include_router(auth.router)
 app.include_router(categories.router)
 app.include_router(habits.router)
 app.include_router(statistics.router)
-
-# ===== Static frontend =====
-app.mount("/app", StaticFiles(directory="/app/frontend", html=True), name="frontend")

@@ -1,0 +1,7 @@
+# ===== TESTING =====
+pytest
+httpx
+pytest-cov
+fakeredis
+testcontainers[postgres]
+faker

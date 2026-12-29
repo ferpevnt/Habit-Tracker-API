@@ -40,7 +40,7 @@ class Category(Base):
         index=True)
     name = Column(String(50), nullable=False)
     emoji = Column(String(10), nullable=True)
-    color = Column(String(50), nullable=True)
+    color = Column(String(50), nullable=True, default = "#8b5cf6")
     created_at = Column(
         TIMESTAMP(timezone=True),
         nullable=False,

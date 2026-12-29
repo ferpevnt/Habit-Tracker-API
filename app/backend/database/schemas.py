@@ -106,7 +106,7 @@ class UserEmailUpdate(BaseModel):
 class CategoryGet(BaseModel):
     id: int
     name: str
-    emoji: str
+    emoji: Optional[str] = None
     color: str
     created_at: datetime
 
@@ -121,7 +121,7 @@ class HabitShort(BaseModel):
 class CategoryWithHabits(BaseModel):
     id: int
     name: str
-    emoji: str
+    emoji: Optional[str] = None
     color: str
     created_at: datetime
     habits: List[HabitShort]
@@ -129,7 +129,7 @@ class CategoryWithHabits(BaseModel):
 class CategoryCreate(BaseModel):
     name: str = Field(..., min_length=3, max_length=40, description="Category name (3-40 characters)")
     emoji: Optional[str] = Field(None, max_length=20, description="Category emoji (<= 20 characters)")
-    color: str = Field(..., pattern=r"^#[0-9a-fA-F]{6}$", description="Category color ")
+    color: Optional[str] = Field(None, pattern=r"^#[0-9a-fA-F]{6}$", description="Category color ")
 
     @field_validator("name", mode="after")
     @classmethod
